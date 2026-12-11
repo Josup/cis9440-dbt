@@ -1,0 +1,83 @@
+version: 2
+
+# Tests for the warehouse models: every key is unique and not null,
+# and every foreign key in the fact tables matches a row in its dimension
+
+models:
+  # ---------- Conformed dimensions ----------
+  - name: dim_date
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+  - name: dim_location
+    columns:
+      - name: location_key
+        data_tests: [unique, not_null]
+  - name: dim_time_of_day
+    columns:
+      - name: time_of_day_key
+        data_tests: [unique, not_null]
+
+  # ---------- DOT 311 data mart ----------
+  - name: dim_complaint_type
+    columns:
+      - name: complaint_type_key
+        data_tests: [unique, not_null]
+  - name: dim_request_status
+    columns:
+      - name: request_status_key
+        data_tests: [unique, not_null]
+  - name: fact_dot_service_request
+    columns:
+      - name: service_request_id
+        data_tests: [unique, not_null]
+      - name: created_date_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: closed_date_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: created_time_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_time_of_day'), field: time_of_day_key}
+      - name: location_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_location'), field: location_key}
+      - name: complaint_type_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_complaint_type'), field: complaint_type_key}
+      - name: request_status_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_request_status'), field: request_status_key}
+
+  # ---------- Collisions data mart ----------
+  - name: dim_contributing_factor
+    columns:
+      - name: contributing_factor_key
+        data_tests: [unique, not_null]
+  - name: fact_collision
+    columns:
+      - name: collision_id
+        data_tests: [unique, not_null]
+      - name: crash_date_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: crash_time_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_time_of_day'), field: time_of_day_key}
+      - name: location_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_location'), field: location_key}
+      - name: contributing_factor_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_contributing_factor'), field: contributing_factor_key}
